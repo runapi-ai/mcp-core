@@ -22,6 +22,7 @@ Node.js 22 or newer is required.
 | Export area | Purpose |
 |---|---|
 | `RunApiClient` | Create tasks, fetch tasks, poll tasks, list models, search prompts, and check balance through the RunAPI API. |
+| `RunApiPrompt` | Type prompt search results. `prompt` is resolved with default argument values, while `template` preserves the source and `variables` lists editable name/default pairs. |
 | `createModelServer` | Build an MCP server from embedded contract and tool metadata. |
 | Contract helpers | Resolve actions, models, fields, declared tool schemas, and action groups. |
 | Runtime pricing helpers | Look up the current Price Schedule or request a Price Quote. |

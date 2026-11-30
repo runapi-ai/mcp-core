@@ -40,12 +40,15 @@ export class RunApiClient {
     appendQuery(query, "category", params.category);
     appendQuery(query, "tags", params.tags?.join(","));
     appendQuery(query, "q", params.q);
+    appendQuery(query, "sort", params.sort);
+    appendQuery(query, "has_image", params.has_image);
+    appendQuery(query, "runnable_by", params.runnable_by);
     appendQuery(query, "model", params.model);
     appendQuery(query, "page", params.page);
     appendQuery(query, "per_page", params.per_page);
 
     const suffix = query.size > 0 ? `?${query.toString()}` : "";
-    return this.request<RunApiPromptsResponse>("GET", `/api/v1/prompts${suffix}`, { auth: false });
+    return this.request<RunApiPromptsResponse>("GET", `/api/v1/prompts${suffix}`, { auth: "optional" });
   }
 
   async balance() {

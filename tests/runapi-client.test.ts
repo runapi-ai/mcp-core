@@ -60,6 +60,15 @@ describe("RunApiClient", () => {
     }));
   });
 
+  it("sends optional bearer auth for prompt search when a key is configured", async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse({prompts: [], pagination: {page: 1, per_page: 10, total: 0, pages: 0}}));
+    await new RunApiClient({apiKey: "prompt_key", baseUrl: "https://runapi.ai"}, fetchImpl as any).searchPrompts();
+
+    expect(fetchImpl).toHaveBeenCalledWith(expect.any(URL), expect.objectContaining({
+      headers: expect.objectContaining({authorization: "Bearer prompt_key"})
+    }));
+  });
+
   it("forwards a cancellation signal to runtime pricing requests", async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({as_of: "2026-07-23T00:00:00Z", price_schedules: []}));
     const controller = new AbortController();
@@ -88,13 +97,13 @@ describe("RunApiClient", () => {
     await new RunApiClient({baseUrl: "https://runapi.ai"}, fetchImpl as any).quotePrice({
       service: "suno",
       action: "text_to_music",
-      model: "suno-v4",
+      model: "suno-v6",
       params: {duration: 30}
     });
 
     expect(fetchImpl).toHaveBeenCalledWith(new URL("https://runapi.ai/api/v1/price_quotes"), expect.objectContaining({
       method: "POST",
-      body: JSON.stringify({service: "suno", action: "text_to_music", model: "suno-v4", params: {duration: 30}})
+      body: JSON.stringify({service: "suno", action: "text_to_music", model: "suno-v6", params: {duration: 30}})
     }));
   });
 

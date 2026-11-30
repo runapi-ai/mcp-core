@@ -13,10 +13,10 @@ describe("runtime pricing", () => {
       listPriceSchedules: vi.fn(async () => ({
         as_of: "2026-07-23T00:00:00.000000Z",
         price_schedules: [
-          {service: "suno", action: "text_to_music", model: "suno-v4", unit_price_cents: 19}
+          {service: "suno", action: "text_to_music", model: "suno-v6", unit_price_cents: 19}
         ]
       }))
-    }, {service: "suno", action: "text_to_music", model: "suno-v4"});
+    }, {service: "suno", action: "text_to_music", model: "suno-v6"});
 
     expect(result).toMatchObject({as_of: "2026-07-23T00:00:00.000000Z", price_schedule: {unit_price_cents: 19}});
   });

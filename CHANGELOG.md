@@ -1,5 +1,19 @@
 # Changelog
 
+## [v0.8.0](https://github.com/runapi-ai/mcp-core/releases/tag/v0.8.0) - 2026-11-30
+
+### Added
+- Add the optional `media` list to `RunApiPrompt`, typing each Prompt's approved example images with role, modality, media type, URL, and alt text.
+- Type recorded width and height for RunAPI-hosted prompt covers in `media` and beside `preview_url`.
+- Add grouped `categories` with `use`, `style`, and `subject` slug arrays to the public `RunApiPrompt` type.
+- Forward `sort`, `has_image`, and `runnable_by` query parameters in `searchPrompts` and type `request_example` on `RunApiPromptEndpoint`.
+
+### Changed
+- Require Zod 4.6.6 or newer and export that schema builder so MCP core consumers use a secure runtime. Zod 3.x has no patch for GHSA-mrhx-c7xc-m3w5. This is a breaking type change for callers that passed Zod 3 schemas.
+- Send an API key for prompt search when configured, while allowing anonymous requests under the prompt quota.
+- Add `template` and ordered `variables` fields to `RunApiPrompt`; `prompt` is the resolved text ready for model input.
+
+
 ## [v0.7.0](https://github.com/runapi-ai/mcp-core/releases/tag/v0.7.0) - 2026-10-29
 
 ### Breaking

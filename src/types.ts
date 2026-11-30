@@ -68,6 +68,9 @@ export type SearchPromptsParams = {
   category?: string;
   tags?: string[];
   q?: string;
+  sort?: "relevance" | "newest";
+  has_image?: boolean;
+  runnable_by?: string;
   model?: string;
   page?: number;
   per_page?: number;
@@ -78,6 +81,7 @@ export type RunApiPromptEndpoint = {
   action: string;
   model: string;
   path: string;
+  request_example?: Record<string, unknown>;
 };
 
 export type RunApiPromptMedia = {
@@ -86,19 +90,33 @@ export type RunApiPromptMedia = {
   media_type?: string | null;
   url: string;
   alt_text?: string | null;
+  width?: number | null;
+  height?: number | null;
+};
+
+export type RunApiPromptVariable = {
+  name: string;
+  default: string;
 };
 
 export type RunApiPrompt = {
   id: string;
   title?: string | null;
+  // Resolved prompt text, ready to send to a model.
   prompt: string;
+  // Original prompt text, including argument tokens when present.
+  template: string;
+  variables: RunApiPromptVariable[];
   negative_prompt?: string | null;
   language?: string | null;
   modality?: string | null;
   input_kind?: string | null;
   category?: string | null;
+  categories: { use: string[]; style: string[]; subject: string[] };
   tags?: string[];
   preview_url?: string | null;
+  preview_width?: number | null;
+  preview_height?: number | null;
   media?: RunApiPromptMedia[];
   source_url?: string | null;
   published_at?: string | null;
