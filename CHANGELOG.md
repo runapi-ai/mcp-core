@@ -1,5 +1,15 @@
 # Changelog
 
+## [v0.9.0](https://github.com/runapi-ai/mcp-core/releases/tag/v0.9.0) - 2026-12-08
+
+### Added
+- Submit bug reports with a stable idempotency key and receive a report reference.
+
+### Removed
+- Remove the collection source_url field from the RunApiPrompt type.
+  Migration: Remove source_url references from Prompt consumers; the public Prompt API does not return collection provenance.
+
+
 ## [v0.8.0](https://github.com/runapi-ai/mcp-core/releases/tag/v0.8.0) - 2026-11-30
 
 ### Added

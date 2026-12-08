@@ -118,7 +118,6 @@ export type RunApiPrompt = {
   preview_width?: number | null;
   preview_height?: number | null;
   media?: RunApiPromptMedia[];
-  source_url?: string | null;
   published_at?: string | null;
   eligible_endpoints: RunApiPromptEndpoint[];
 };
@@ -144,4 +143,16 @@ export type PollingOptions = {
 export type TaskLookupOptions = {
   route?: string;
   signal?: AbortSignal;
+};
+
+export type BugReportInput = {
+  description: string;
+  task_id?: string;
+  request_id?: string;
+  context?: Record<string, string | number | boolean>;
+  source: { client: "runapi-mcp"; version?: string };
+};
+
+export type BugReportResponse = {
+  bug_report: { report_id: string; reference: string };
 };

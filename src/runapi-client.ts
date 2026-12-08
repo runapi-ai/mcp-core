@@ -1,6 +1,6 @@
 import { USER_AGENT } from "./constants.js";
 import { loadConfig, requireApiKey, type RunApiConfig } from "./config.js";
-import type { PollingOptions, RunApiPromptsResponse, RunApiTaskResponse, SearchPromptsParams, TaskLookupOptions } from "./types.js";
+import type { BugReportInput, BugReportResponse, PollingOptions, RunApiPromptsResponse, RunApiTaskResponse, SearchPromptsParams, TaskLookupOptions } from "./types.js";
 import { errorFromResponse, PollTimeoutError } from "./errors.js";
 import { actionRoutePath } from "./contract.js";
 import { taskStatus } from "./task.js";
@@ -53,6 +53,14 @@ export class RunApiClient {
 
   async balance() {
     return this.request("GET", "/api/v1/me/balance", { auth: true });
+  }
+
+  async reportBug(input: BugReportInput, idempotencyKey: string): Promise<BugReportResponse> {
+    return this.request("POST", "/api/v1/bug_reports", {
+      auth: true,
+      body: input,
+      headers: { "Idempotency-Key": idempotencyKey }
+    });
   }
 
   async listPriceSchedules(filters: PriceScheduleFilters = {}, options: RequestSignalOptions = {}) {

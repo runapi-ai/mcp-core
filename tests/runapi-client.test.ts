@@ -69,6 +69,34 @@ describe("RunApiClient", () => {
     }));
   });
 
+  it("preserves video media returned by prompt search", async () => {
+    const response = {
+      prompts: [{
+        id: "prm_video",
+        prompt: "A cinematic waterfall",
+        template: "A cinematic waterfall",
+        variables: [],
+        categories: {use: [], style: [], subject: []},
+        media: [{
+          role: "example_output",
+          modality: "video",
+          media_type: "video/mp4",
+          url: "https://cdn.runapi.ai/public/prompts/examples/waterfall.mp4",
+          alt_text: null,
+          width: null,
+          height: null
+        }],
+        eligible_endpoints: []
+      }],
+      pagination: {page: 1, per_page: 20, total: 1, pages: 1}
+    };
+    const fetchImpl = vi.fn(async () => jsonResponse(response));
+
+    const result = await new RunApiClient({baseUrl: "https://runapi.ai"}, fetchImpl as any).searchPrompts();
+
+    expect(result.prompts[0].media).toEqual(response.prompts[0].media);
+  });
+
   it("forwards a cancellation signal to runtime pricing requests", async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({as_of: "2026-07-23T00:00:00Z", price_schedules: []}));
     const controller = new AbortController();
