@@ -173,6 +173,29 @@ describe("RunApiClient", () => {
     );
   });
 
+  it.each(["gpt-image-2.5", "gpt_image_2_5"])("routes dotted service %s to its API namespace", async (service) => {
+    const fetchImpl = vi.fn(async () => jsonResponse({ id: "550e8400-e29b-41d4-a716-446655440000", status: "queued" }));
+    const client = new RunApiClient({ apiKey: "k", baseUrl: "https://runapi.ai" }, fetchImpl as any);
+
+    await client.createTask(service, "edit_image", { prompt: "x" }, "dotted-service-key");
+    expect(fetchImpl).toHaveBeenLastCalledWith(
+      new URL("https://runapi.ai/api/v1/gpt_image_2_5/edit_image"),
+      expect.objectContaining({ method: "POST" })
+    );
+
+    await client.getTask(service, "550e8400-e29b-41d4-a716-446655440000", "edit_image");
+    expect(fetchImpl).toHaveBeenLastCalledWith(
+      new URL("https://runapi.ai/api/v1/gpt_image_2_5/edit_image/550e8400-e29b-41d4-a716-446655440000"),
+      expect.objectContaining({ method: "GET" })
+    );
+
+    await client.listPriceSchedules({ service, action: "edit_image", model: "gpt-image-2.5-sunburst" });
+    expect(fetchImpl).toHaveBeenLastCalledWith(
+      new URL("https://runapi.ai/api/v1/price_schedules?service=gpt_image_2_5&action=edit_image&model=gpt-image-2.5-sunburst"),
+      expect.objectContaining({ method: "GET" })
+    );
+  });
+
   it("rejects non-UUID task ids before sending an authenticated request", async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ balance_cents: 100 }));
     const client = new RunApiClient({ apiKey: "k", baseUrl: "https://runapi.ai" }, fetchImpl as any);

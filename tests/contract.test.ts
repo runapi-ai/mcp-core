@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import type { Contract } from "../src/types.js";
 import { describe, expect, it } from "vitest";
-import { declaredFieldsForAction, fieldSummary, findModel, findModelForAction, findModels, listActionGroups, listContractModels } from "../src/contract.js";
+import { contractService, declaredFieldsForAction, fieldSummary, findAction, findLlmModel, findModel, findModelForAction, findModels, listActionGroups, listContractModels } from "../src/contract.js";
 import { fixtureContract } from "./fixtures.js";
 
 describe("retired contract models", () => {
@@ -62,7 +62,7 @@ describe("contract queries (injection)", () => {
   });
 
   it("lists every model from the injected contract", () => {
-    const models = listContractModels(fixtureContract);
+    const models = listContractModels(fixtureContract).filter((m) => m.model !== undefined);
     expect(models.map((m) => m.model).sort()).toEqual([
       "flux-test-pro",
       "seedream-test-quality",
@@ -138,5 +138,48 @@ describe("contract queries (injection)", () => {
     expect(declared.aspect_ratio?.enum).toEqual(["1:1", "16:9", "9:16"]);
     // A field no roster constrains stays unconstrained (no enum) in the envelope.
     expect(declared.source_image_urls?.enum).toBeUndefined();
+  });
+});
+
+describe("service namespaces and catalog-only entries", () => {
+  const contract: Contract = {
+    actions: {
+      "gpt-image-2.5/edit-image": {
+        model: "GPT Image 2.5", endpoint: "edit_image",
+        models: ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst"],
+        fields_by_model: { "gpt-image-2.5-flare": {}, "gpt-image-2.5-sunburst": {} }
+      },
+      "suno/voice-to-validation-phrase": {
+        model: "Suno", endpoint: "voice_to_validation_phrase",
+        models: [], fields_by_model: { "_": { voice_url: { required: true } } }
+      }
+    },
+    llm_models: {
+      "omni-moderation-latest": {
+        operations: [{ name: "moderation", protocol: "openai_moderation", method: "POST", path: "/v1/moderations" }]
+      }
+    }
+  };
+
+  it("resolves a service given as its API namespace to the contract key", () => {
+    expect(contractService("gpt_image_2_5", contract)).toBe("gpt-image-2.5");
+    expect(contractService("gpt-image-2.5", contract)).toBe("gpt-image-2.5");
+    expect(findAction("gpt_image_2_5", "edit_image", contract)).toBe(contract.actions["gpt-image-2.5/edit-image"]);
+    expect(findModelForAction("gpt_image_2_5", "edit_image", "gpt-image-2.5-sunburst", contract)).toMatchObject({
+      service: "gpt-image-2.5",
+      model: "gpt-image-2.5-sunburst"
+    });
+  });
+
+  it("lists a no-model action once without a model slug", () => {
+    const entries = listContractModels(contract).filter((entry) => entry.action === "voice_to_validation_phrase");
+    expect(entries).toEqual([expect.objectContaining({ service: "suno", model: undefined })]);
+    expect(entries[0].fields.voice_url.required).toBe(true);
+  });
+
+  it("finds LLM-protocol models without treating them as task actions", () => {
+    expect(findLlmModel("omni-moderation-latest", contract)?.operations[0].path).toBe("/v1/moderations");
+    expect(findModel("omni-moderation-latest", contract)).toBeUndefined();
+    expect(findLlmModel("nope", contract)).toBeUndefined();
   });
 });

@@ -3,6 +3,7 @@ import { loadConfig, requireApiKey, type RunApiConfig } from "./config.js";
 import type { BugReportInput, BugReportResponse, PollingOptions, RunApiPromptsResponse, RunApiTaskResponse, SearchPromptsParams, TaskLookupOptions } from "./types.js";
 import { errorFromResponse, PollTimeoutError } from "./errors.js";
 import { actionRoutePath } from "./contract.js";
+import { apiServiceNamespace } from "./text.js";
 import { taskStatus } from "./task.js";
 
 export { taskIdFromResponse, taskStatus } from "./task.js";
@@ -65,7 +66,7 @@ export class RunApiClient {
 
   async listPriceSchedules(filters: PriceScheduleFilters = {}, options: RequestSignalOptions = {}) {
     const query = new URLSearchParams();
-    appendQuery(query, "service", filters.service?.replace(/-/g, "_"));
+    appendQuery(query, "service", filters.service === undefined ? undefined : apiServiceNamespace(filters.service));
     appendQuery(query, "action", filters.action);
     appendQuery(query, "model", filters.model);
     const suffix = query.size > 0 ? `?${query.toString()}` : "";
@@ -234,7 +235,7 @@ export type PriceQuoteResponse = {
 };
 
 function routeServiceSlug(service: string): string {
-  return routePathSegment(service.replace(/-/g, "_"), "service");
+  return routePathSegment(apiServiceNamespace(service), "service");
 }
 
 function routePathSegment(value: string, name: "service" | "action"): string {

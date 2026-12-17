@@ -35,6 +35,21 @@ export type Contract = {
     provider: string;
     versions: { id: string; retired_at?: string; replacement?: string }[];
   }>;
+  // LLM-protocol models (chat, responses, embeddings, moderation...). They are
+  // served by RunAPI's compatible HTTP API, not by task actions.
+  llm_models?: Record<string, { operations: LlmOperation[] }>;
+};
+
+export type LlmOperation = {
+  name: string;
+  protocol: string;
+  method: string;
+  path: string;
+};
+
+export type LlmModelInfo = {
+  model: string;
+  operations: LlmOperation[];
 };
 
 export type ModelInfo = {

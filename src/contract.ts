@@ -1,5 +1,5 @@
-import type { Contract, ContractAction, ContractField, ModelInfo } from "./types.js";
-import { contractKey, modalityForAction, routeAction } from "./text.js";
+import type { Contract, ContractAction, ContractField, LlmModelInfo, ModelInfo } from "./types.js";
+import { apiServiceNamespace, contractKey, modalityForAction, routeAction } from "./text.js";
 
 const ACTION_ROUTE_PATTERN = /^\/api\/v1(?:\/[A-Za-z0-9_-]+)+$/;
 
@@ -9,8 +9,21 @@ function callableModels(service: string, action: ContractAction, source: Contrac
 }
 
 export function listContractModels(source: Contract): ModelInfo[] {
-  return Object.entries(source.actions).flatMap(([key, action]) => {
+  return Object.entries(source.actions).flatMap(([key, action]): ModelInfo[] => {
     const [service, actionSlug] = key.split("/");
+    // A no-model endpoint (models: []) is still callable; list it once with
+    // no model slug so action and service filters can find it.
+    if (action.models.length === 0) {
+      return [{
+        service,
+        action: action.endpoint,
+        route_action: routeAction(actionSlug),
+        model_line: action.model,
+        model: undefined,
+        fields: fieldsForModel(action, "_")
+      }];
+    }
+
     return callableModels(service, action, source).map((model) => ({
       service,
       action: action.endpoint,
@@ -39,7 +52,18 @@ export function listActionGroups(source: Contract) {
   }));
 }
 
-export function findAction(service: string, action: string, source: Contract): ContractAction | undefined {
+// Resolves a caller's service to the contract's service key. Callers may pass
+// the key (`gpt-image-2.5`) or its API namespace (`gpt_image_2_5`).
+export function contractService(service: string, source: Contract): string {
+  const services = Object.keys(source.actions).map((key) => key.split("/", 1)[0]);
+  if (services.includes(service)) return service;
+
+  const namespace = apiServiceNamespace(service);
+  return services.find((candidate) => apiServiceNamespace(candidate) === namespace) ?? service;
+}
+
+export function findAction(requestedService: string, action: string, source: Contract): ContractAction | undefined {
+  const service = contractService(requestedService, source);
   const direct = source.actions[contractKey(service, action)];
   const candidates = Object.entries(source.actions)
     .filter(([key, value]) => key.split("/", 1)[0] === service && value.endpoint === action)
@@ -72,7 +96,8 @@ export function findModels(model: string, source: Contract): ModelInfo[] {
   return listContractModels(source).filter((entry) => entry.model === model);
 }
 
-export function findModelForAction(service: string, action: string, model: string | undefined, source: Contract): ModelInfo | undefined {
+export function findModelForAction(requestedService: string, action: string, model: string | undefined, source: Contract): ModelInfo | undefined {
+  const service = contractService(requestedService, source);
   const entry = findAction(service, action, source);
   if (!entry) {
     return undefined;
@@ -105,6 +130,13 @@ export function findModelForAction(service: string, action: string, model: strin
     model: selectedModel,
     fields: fieldsForModel(entry, selectedModel)
   };
+}
+
+// LLM-protocol models are discoverable but not task actions: they are called
+// through RunAPI's compatible HTTP API (for example POST /v1/moderations).
+export function findLlmModel(model: string, source: Contract): LlmModelInfo | undefined {
+  const entry = source.llm_models?.[model];
+  return entry ? { model, operations: entry.operations } : undefined;
 }
 
 export function fieldsForModel(action: ContractAction, model: string): Record<string, ContractField> {

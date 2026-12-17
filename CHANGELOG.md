@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.10.0](https://github.com/runapi-ai/mcp-core/releases/tag/v0.10.0) - 2026-12-17
+
+### Added
+- Add `apiServiceNamespace`, `contractService` and `findLlmModel`, the optional `llm_models` contract field, and the `LlmModelInfo` type. `findAction` and `findModelForAction` accept either the contract service slug or its API namespace.
+
+### Changed
+- `listContractModels` now includes endpoints with an empty model roster, with `model` left undefined.
+
+### Fixed
+- Task routes and price schedule lookups now convert dots as well as dashes in a service slug to underscores, so `gpt-image-2.5` routes to `/api/v1/gpt_image_2_5/...`.
+
+
 ## [v0.9.0](https://github.com/runapi-ai/mcp-core/releases/tag/v0.9.0) - 2026-12-08
 
 ### Added

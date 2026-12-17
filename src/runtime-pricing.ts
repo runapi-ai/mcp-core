@@ -1,3 +1,4 @@
+import { apiServiceNamespace } from "./text.js";
 import type { PriceQuoteInput, PriceScheduleFilters, RunApiClient } from "./runapi-client.js";
 
 export const CANONICAL_PRICING_URL = "https://runapi.ai/pricing";
@@ -19,7 +20,7 @@ export async function lookupRuntimePrice(
   try {
     const resolvedFilters = {
       ...filters,
-      service: filters.service?.replace(/-/g, "_")
+      service: apiServiceNamespace(filters.service)
     };
     const response = await withRuntimePricingTimeout((signal) =>
       client.listPriceSchedules(resolvedFilters, { signal })
